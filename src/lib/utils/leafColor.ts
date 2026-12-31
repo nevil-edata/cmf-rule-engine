@@ -9,20 +9,10 @@ const RAMP: [number, number, number][] = [
   [200, 69, 47], // #c8452f red
 ];
 
-interface LeafColorOptions {
-  /**
-   * true  (default): the highest leaf value is red, the lowest is teal.
-   * false: reversed. The infinite-canvas view has always coloured high values green,
-   *        so it passes false to keep its behaviour.
-   */
-  highIsRed?: boolean;
-}
-
-export function getLeafColor(value: number, min: number, max: number, options: LeafColorOptions = {}): string {
-  const { highIsRed = true } = options;
+/** The lowest leaf value is teal and the highest is red: a high score means the claim needs review */
+export function getLeafColor(value: number, min: number, max: number): string {
   let normalized = max === min ? 0.5 : (value - min) / (max - min);
   normalized = Math.min(1, Math.max(0, normalized));
-  if (!highIsRed) normalized = 1 - normalized;
 
   const t = normalized * (RAMP.length - 1);
   const i = Math.min(RAMP.length - 2, Math.floor(t));

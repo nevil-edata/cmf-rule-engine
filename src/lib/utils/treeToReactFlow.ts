@@ -11,8 +11,7 @@ import { getLeafColor } from '@/lib/utils/leafColor';
 
 // Get color for leaf value based on min/max range
 function getColorForValue(value: number, min: number, max: number): string {
-  // Canvas view colours high values green (existing behaviour)
-  return getLeafColor(value, min, max, { highIsRed: false });
+  return getLeafColor(value, min, max);
 }
 
 interface ConversionResult {

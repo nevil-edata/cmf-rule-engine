@@ -5,6 +5,19 @@ import type { TreeNode } from '@/lib/types/tree';
 const leaf = (value: number): TreeNode => ({ value });
 
 describe('treeToReactFlow', () => {
+  it('colours low scores green and high scores red', () => {
+    const { nodes } = treeToReactFlow({
+      condition: 'Score <= 1',
+      true_branch: leaf(0),
+      false_branch: leaf(1),
+    });
+    const colorOf = (value: number) =>
+      nodes.map((node) => node.data as { value?: number; color?: string }).find((data) => data.value === value)?.color;
+
+    expect(colorOf(0)).toBe('rgb(42, 122, 104)');
+    expect(colorOf(1)).toBe('rgb(200, 69, 47)');
+  });
+
   it('keeps sparse deep branches compact instead of reserving unused leaf slots', () => {
     const sparseTree: TreeNode = {
       condition: 'Root <= 1',
