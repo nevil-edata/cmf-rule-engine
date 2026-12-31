@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/dialog';
 import { useAuth } from '@/lib/auth/context';
 import { supabase } from '@/lib/db/supabase';
+import { getActiveCompanyId } from '@/lib/auth/clientView';
 import type { ClaimCategory, DatasetGranularity } from '@/lib/db/types';
 
 type UploadStatus = 'idle' | 'uploading' | 'success';
@@ -50,11 +51,14 @@ export default function UploadModal({ open, onClose, onSuccess }: UploadModalPro
     setLoadingCompanies(true);
     setCompaniesError(null);
     try {
-      const { data, error } = await supabase
+      const activeCompanyId = getActiveCompanyId();
+      let query = supabase
         .from('companies')
         .select('id, name, country, is_active')
-        .eq('is_active', true)
-        .order('name');
+        .eq('is_active', true);
+      if (activeCompanyId) query = query.eq('id', activeCompanyId);
+
+      const { data, error } = await query.order('name');
 
       if (error) {
         throw error;

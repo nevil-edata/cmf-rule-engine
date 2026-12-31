@@ -8,6 +8,8 @@ interface RoleGuardProps {
   allowedRoles?: UserRole[];
 }
 
+export const CHOOSE_CLIENT_PATH = '/choose-client';
+
 export function getRoleLandingPath(_role: UserRole) {
   // Everyone starts on Home; it shows the next step for their role
   return '/home';
@@ -15,7 +17,7 @@ export function getRoleLandingPath(_role: UserRole) {
 
 export function RoleGuard({ children, allowedRoles }: RoleGuardProps) {
   const location = useLocation();
-  const { user, profile, loading, signOut } = useAuth();
+  const { user, profile, loading, signOut, needsClientChoice } = useAuth();
   const hasTriggeredSignOutRef = useRef(false);
 
   const isInvalidAccount = !loading && Boolean(user) && (!profile || !profile.is_active);
@@ -55,6 +57,11 @@ export function RoleGuard({ children, allowedRoles }: RoleGuardProps) {
         state={{ message: 'Your account is deactivated or not provisioned. Contact your administrator.' }}
       />
     );
+  }
+
+  // An Admin first says whether to work in one client or in all of them
+  if (needsClientChoice && location.pathname !== CHOOSE_CLIENT_PATH) {
+    return <Navigate to={CHOOSE_CLIENT_PATH} replace state={{ from: location.pathname }} />;
   }
 
   if (allowedRoles && profile && !allowedRoles.includes(profile.role)) {

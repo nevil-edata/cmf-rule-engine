@@ -3,6 +3,7 @@ import { useAtom } from 'jotai';
 import { Database } from 'lucide-react';
 import { SearchableSelect } from '@/components/ui/searchable-select';
 import { supabase } from '@/lib/db/supabase';
+import { getActiveCompanyId } from '@/lib/auth/clientView';
 import { ruleBuilderDatasetIdAtom, resetRuleBuilderAtom } from '@/store/atoms/ruleBuilder';
 import { useSetAtom } from 'jotai';
 
@@ -23,10 +24,13 @@ export function DatasetSelector() {
   useEffect(() => {
     async function fetchDatasets() {
       try {
-        const { data, error } = await supabase
+        const companyId = getActiveCompanyId();
+        let query = supabase
           .from('datasets')
-          .select('id, nickname, file_name, insurance_company, rows')
-          .order('created_at', { ascending: false });
+          .select('id, nickname, file_name, insurance_company, rows');
+        if (companyId) query = query.eq('company_id', companyId);
+
+        const { data, error } = await query.order('created_at', { ascending: false });
 
         if (error) throw error;
 

@@ -59,6 +59,10 @@ describe('Datasets - Client User Negative Access', () => {
       signInWithOtp: vi.fn(),
       verifyOtp: vi.fn(),
       signOut: vi.fn(),
+      accountRole: null,
+      clientView: null,
+      needsClientChoice: false,
+      chooseClient: vi.fn(),
     });
 
     render(
@@ -90,6 +94,10 @@ describe('Datasets - Client User Negative Access', () => {
       signInWithOtp: vi.fn(),
       verifyOtp: vi.fn(),
       signOut: vi.fn(),
+      accountRole: null,
+      clientView: null,
+      needsClientChoice: false,
+      chooseClient: vi.fn(),
     });
 
     render(
@@ -122,6 +130,10 @@ describe('Datasets - Client User Negative Access', () => {
       signInWithOtp: vi.fn(),
       verifyOtp: vi.fn(),
       signOut: vi.fn(),
+      accountRole: null,
+      clientView: null,
+      needsClientChoice: false,
+      chooseClient: vi.fn(),
     });
 
     render(

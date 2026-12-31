@@ -52,6 +52,10 @@ describe('RuleBuilder - Write Access Gating', () => {
       signInWithOtp: vi.fn(),
       verifyOtp: vi.fn(),
       signOut: vi.fn(),
+      accountRole: null,
+      clientView: null,
+      needsClientChoice: false,
+      chooseClient: vi.fn(),
     });
 
     // Mock write access as false
@@ -96,6 +100,10 @@ describe('RuleBuilder - Write Access Gating', () => {
       signInWithOtp: vi.fn(),
       verifyOtp: vi.fn(),
       signOut: vi.fn(),
+      accountRole: null,
+      clientView: null,
+      needsClientChoice: false,
+      chooseClient: vi.fn(),
     });
 
     // Mock write access as true

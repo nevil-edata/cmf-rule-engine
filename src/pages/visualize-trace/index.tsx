@@ -8,6 +8,7 @@ import { ClaimForm } from './components/ClaimForm';
 import { TracedTreeVisualizer } from './components/TracedTreeVisualizer';
 import { ResultsHUD } from './components/ResultsHUD';
 import { useDebouncedEvaluation } from './hooks/useDebouncedEvaluation';
+import { useFeatureRanges } from './hooks/useFeatureRanges';
 import { useImageExport } from './hooks/useImageExport';
 import { extractFeatures } from './utils/extractFeatures';
 import { getTrees } from '@/lib/db/operations';
@@ -69,6 +70,13 @@ export default function VisualizeTrace() {
     if (!selectedTree) return new Map();
     return extractFeatures(selectedTree.structure);
   }, [selectedTree]);
+
+  // Typical values for the number boxes, from the dataset linked to this tree
+  const numericFeatureNames = useMemo(
+    () => Array.from(features.values()).filter((f) => f.type === 'number').map((f) => f.name),
+    [features]
+  );
+  const rangeInfo = useFeatureRanges(selectedTree?.id ?? null, numericFeatureNames);
 
   // Live debounced evaluation
   const { result, isEvaluating } = useDebouncedEvaluation(
@@ -181,7 +189,7 @@ export default function VisualizeTrace() {
         {/* Claim Form - Scrollable */}
         <div className="flex-1 overflow-y-auto">
           {selectedTree ? (
-            <ClaimForm claim={claim} onChange={setClaim} features={features} />
+            <ClaimForm claim={claim} onChange={setClaim} features={features} rangeInfo={rangeInfo} />
           ) : (
             <div className="p-4">
               <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>

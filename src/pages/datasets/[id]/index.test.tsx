@@ -129,6 +129,10 @@ describe('DatasetDetail - Write Gating Integration Tests', () => {
       signInWithOtp: vi.fn(),
       verifyOtp: vi.fn(),
       signOut: vi.fn(),
+      accountRole: null,
+      clientView: null,
+      needsClientChoice: false,
+      chooseClient: vi.fn(),
     });
 
     vi.mocked(useWriteAccess).mockReturnValue({
@@ -177,6 +181,10 @@ describe('DatasetDetail - Write Gating Integration Tests', () => {
       signInWithOtp: vi.fn(),
       verifyOtp: vi.fn(),
       signOut: vi.fn(),
+      accountRole: null,
+      clientView: null,
+      needsClientChoice: false,
+      chooseClient: vi.fn(),
     });
 
     vi.mocked(useWriteAccess).mockReturnValue({

@@ -4,6 +4,9 @@ import type { ClaimData } from '@/lib/types/claim';
 import type { TreeNode } from '@/lib/types/tree';
 import type { TraceResult } from '@/lib/types/trace';
 
+/** Name used on the result when the person leaves the claim number empty */
+export const DEFAULT_CLAIM_LABEL = 'Test claim';
+
 export function useDebouncedEvaluation(
   claim: ClaimData,
   trees: { title: string; root: TreeNode }[] | undefined,
@@ -20,8 +23,8 @@ export function useDebouncedEvaluation(
       clearTimeout(timeoutRef.current);
     }
 
-    // Don't evaluate if no trees or no claim number
-    if (!trees || trees.length === 0 || !claim['Claim number']) {
+    // Don't evaluate if no trees. The claim number is only a label, so it is not required.
+    if (!trees || trees.length === 0) {
       setResult(null);
       setError(null);
       setIsEvaluating(false);
@@ -34,7 +37,10 @@ export function useDebouncedEvaluation(
     // Debounced evaluation
     timeoutRef.current = setTimeout(() => {
       try {
-        const traceResult = evaluateClaim(claim, trees);
+        const traceResult = evaluateClaim(
+          { ...claim, 'Claim number': claim['Claim number'] || DEFAULT_CLAIM_LABEL },
+          trees
+        );
         setResult(traceResult);
         setError(null);
       } catch (err) {

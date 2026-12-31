@@ -39,6 +39,10 @@ describe('useWriteAccess', () => {
       signInWithOtp: vi.fn(),
       verifyOtp: vi.fn(),
       signOut: vi.fn(),
+      accountRole: null,
+      clientView: null,
+      needsClientChoice: false,
+      chooseClient: vi.fn(),
     });
 
     const { result } = renderHook(() => useWriteAccess());
@@ -64,6 +68,10 @@ describe('useWriteAccess', () => {
       signInWithOtp: vi.fn(),
       verifyOtp: vi.fn(),
       signOut: vi.fn(),
+      accountRole: null,
+      clientView: null,
+      needsClientChoice: false,
+      chooseClient: vi.fn(),
     });
 
     const { result } = renderHook(() => useWriteAccess());
@@ -89,6 +97,10 @@ describe('useWriteAccess', () => {
       signInWithOtp: vi.fn(),
       verifyOtp: vi.fn(),
       signOut: vi.fn(),
+      accountRole: null,
+      clientView: null,
+      needsClientChoice: false,
+      chooseClient: vi.fn(),
     });
 
     const { result } = renderHook(() => useWriteAccess());
@@ -107,6 +119,10 @@ describe('useWriteAccess', () => {
       signInWithOtp: vi.fn(),
       verifyOtp: vi.fn(),
       signOut: vi.fn(),
+      accountRole: null,
+      clientView: null,
+      needsClientChoice: false,
+      chooseClient: vi.fn(),
     });
 
     const { result } = renderHook(() => useWriteAccess());
@@ -125,6 +141,10 @@ describe('useWriteAccess', () => {
       signInWithOtp: vi.fn(),
       verifyOtp: vi.fn(),
       signOut: vi.fn(),
+      accountRole: null,
+      clientView: null,
+      needsClientChoice: false,
+      chooseClient: vi.fn(),
     });
 
     const { result } = renderHook(() => useWriteAccess());

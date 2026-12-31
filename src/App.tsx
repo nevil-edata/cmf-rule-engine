@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { Provider as StateProvider } from 'jotai';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppLayout } from '@/components/shared/Layout/AppLayout';
 import { RoleGuard, getRoleLandingPath } from '@/components/shared/RoleGuard';
@@ -24,6 +25,7 @@ const CompanyOverview = lazy(() => import('@/pages/company'));
 const CompanyUsers = lazy(() => import('@/pages/company/users'));
 const Help = lazy(() => import('@/pages/help'));
 const Home = lazy(() => import('@/pages/home'));
+const ChooseClient = lazy(() => import('@/pages/choose-client'));
 
 const allRoles: UserRole[] = ['admin', 'client_admin', 'client_user'];
 
@@ -49,16 +51,35 @@ function RoleLandingRedirect() {
   return <Navigate to={getRoleLandingPath(profile.role)} replace />;
 }
 
+/** Starts the pages afresh when an Admin moves to another client, so nothing loaded for one shows in the next. */
+function ClientScope({ children }: { children: React.ReactNode }) {
+  const { clientView } = useAuth();
+  return (
+    <StateProvider key={clientView?.id ?? 'all'}>
+      <ThemeProvider>{children}</ThemeProvider>
+    </StateProvider>
+  );
+}
+
 function App() {
   return (
-    <ThemeProvider>
-      <AuthProvider>
+    <AuthProvider>
+      <ClientScope>
         <BrowserRouter>
           <Suspense fallback={<LoadingScreen />}>
             <Routes>
               <Route path="/auth" element={<AuthPage />} />
               <Route path="/auth/admin" element={<AdminAuthPage />} />
               <Route path="/" element={<RoleLandingRedirect />} />
+
+              <Route
+                path="/choose-client"
+                element={
+                  <RoleGuard allowedRoles={allRoles}>
+                    <ChooseClient />
+                  </RoleGuard>
+                }
+              />
 
               <Route
                 path="/home"
@@ -253,8 +274,8 @@ function App() {
             </Routes>
           </Suspense>
         </BrowserRouter>
-      </AuthProvider>
-    </ThemeProvider>
+      </ClientScope>
+    </AuthProvider>
   );
 }
 

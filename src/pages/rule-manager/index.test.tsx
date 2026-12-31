@@ -71,6 +71,10 @@ describe('RuleManager - Client User Negative Access', () => {
       signInWithOtp: vi.fn(),
       verifyOtp: vi.fn(),
       signOut: vi.fn(),
+      accountRole: null,
+      clientView: null,
+      needsClientChoice: false,
+      chooseClient: vi.fn(),
     });
 
     vi.mocked(useDatasetRulesets).mockReturnValue({
@@ -109,6 +113,10 @@ describe('RuleManager - Client User Negative Access', () => {
       signInWithOtp: vi.fn(),
       verifyOtp: vi.fn(),
       signOut: vi.fn(),
+      accountRole: null,
+      clientView: null,
+      needsClientChoice: false,
+      chooseClient: vi.fn(),
     });
 
     vi.mocked(useDatasetRulesets).mockReturnValue({
@@ -143,6 +151,10 @@ describe('RuleManager - Client User Negative Access', () => {
       signInWithOtp: vi.fn(),
       verifyOtp: vi.fn(),
       signOut: vi.fn(),
+      accountRole: null,
+      clientView: null,
+      needsClientChoice: false,
+      chooseClient: vi.fn(),
     });
 
     vi.mocked(useDatasetRulesets).mockReturnValue({

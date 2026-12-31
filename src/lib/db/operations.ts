@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { getActiveCompanyId } from '../auth/clientView';
 import type { Tree, TreeType } from '../types/tree';
 import type { ClaimCategory, DatasetGranularity } from './types';
 import type { RuleItem } from '../types/ruleBuilder';
@@ -115,10 +116,11 @@ export async function createTree(tree: Omit<Tree, 'createdAt'>): Promise<Tree> {
 }
 
 export async function getTrees(): Promise<Tree[]> {
-  const { data, error } = await supabase
-    .from('trees')
-    .select('*')
-    .order('created_at', { ascending: false });
+  const companyId = getActiveCompanyId();
+  let query = supabase.from('trees').select('*');
+  if (companyId) query = query.eq('company_id', companyId);
+
+  const { data, error } = await query.order('created_at', { ascending: false });
 
   if (error) {
     throw new Error(`Failed to fetch trees: ${error.message}`);
@@ -128,11 +130,11 @@ export async function getTrees(): Promise<Tree[]> {
 }
 
 export async function getTreeById(id: string): Promise<Tree | null> {
-  const { data, error } = await supabase
-    .from('trees')
-    .select('*')
-    .eq('id', id)
-    .single();
+  const companyId = getActiveCompanyId();
+  let query = supabase.from('trees').select('*').eq('id', id);
+  if (companyId) query = query.eq('company_id', companyId);
+
+  const { data, error } = await query.single();
 
   if (error) {
     if (error.code === 'PGRST116') {
@@ -200,7 +202,8 @@ export interface DatasetWithStatus extends Dataset {
 }
 
 export async function getDatasets(): Promise<DatasetWithStatus[]> {
-  const { data, error } = await supabase
+  const companyId = getActiveCompanyId();
+  let query = supabase
     .from('datasets')
     .select(`
       *,
@@ -210,8 +213,10 @@ export async function getDatasets(): Promise<DatasetWithStatus[]> {
         error_message,
         updated_at
       )
-    `)
-    .order('created_at', { ascending: false });
+    `);
+  if (companyId) query = query.eq('company_id', companyId);
+
+  const { data, error } = await query.order('created_at', { ascending: false });
 
   if (error) {
     throw new Error(`Failed to fetch datasets: ${error.message}`);
@@ -221,7 +226,8 @@ export async function getDatasets(): Promise<DatasetWithStatus[]> {
 }
 
 export async function getDataset(id: number): Promise<DatasetWithStatus | null> {
-  const { data, error } = await supabase
+  const companyId = getActiveCompanyId();
+  let query = supabase
     .from('datasets')
     .select(`
       *,
@@ -232,8 +238,10 @@ export async function getDataset(id: number): Promise<DatasetWithStatus | null> 
         updated_at
       )
     `)
-    .eq('id', id)
-    .single();
+    .eq('id', id);
+  if (companyId) query = query.eq('company_id', companyId);
+
+  const { data, error } = await query.single();
 
   if (error) {
     if (error.code === 'PGRST116') {
@@ -413,6 +421,26 @@ export async function getDatasetTreeAssociations(datasetId: number): Promise<Tre
   }));
 }
 
+export interface TreeDatasetLink {
+  treeId: string;
+  datasetId: number;
+}
+
+/** Every tree-to-dataset link the signed-in person can see (a client sees their own company's). */
+export async function getTreeDatasetLinks(): Promise<TreeDatasetLink[]> {
+  const companyId = getActiveCompanyId();
+  let query = supabase.from('dataset_tree_associations').select('tree_id, dataset_id');
+  if (companyId) query = query.eq('company_id', companyId);
+
+  const { data, error } = await query;
+
+  if (error) {
+    throw new Error(`Failed to fetch tree links: ${error.message}`);
+  }
+
+  return (data ?? []).map((row) => ({ treeId: row.tree_id as string, datasetId: row.dataset_id as number }));
+}
+
 export interface CreateTreeAssociationParams {
   datasetId: number;
   treeId: string;
@@ -578,11 +606,11 @@ export async function upsertRuleset(
  * Returns null if no ruleset exists
  */
 export async function getRulesetForDataset(datasetId: number): Promise<RuleSet | null> {
-  const { data, error } = await supabase
-    .from('rule_sets')
-    .select('*')
-    .eq('dataset_id', datasetId)
-    .maybeSingle();
+  const companyId = getActiveCompanyId();
+  let query = supabase.from('rule_sets').select('*').eq('dataset_id', datasetId);
+  if (companyId) query = query.eq('company_id', companyId);
+
+  const { data, error } = await query.maybeSingle();
 
   if (error) {
     throw new Error(`Failed to fetch ruleset: ${error.message}`);
@@ -596,7 +624,8 @@ export async function getRulesetForDataset(datasetId: number): Promise<RuleSet |
  * Used by Rule Manager page to show dataset cards
  */
 export async function getDatasetsWithRulesets(): Promise<DatasetWithRuleset[]> {
-  const { data, error } = await supabase
+  const companyId = getActiveCompanyId();
+  let query = supabase
     .from('datasets')
     .select(`
       *,
@@ -605,8 +634,10 @@ export async function getDatasetsWithRulesets(): Promise<DatasetWithRuleset[]> {
         rule_count,
         last_edited_at
       )
-    `)
-    .order('created_at', { ascending: false });
+    `);
+  if (companyId) query = query.eq('company_id', companyId);
+
+  const { data, error } = await query.order('created_at', { ascending: false });
 
   if (error) {
     throw new Error(`Failed to fetch datasets with rulesets: ${error.message}`);

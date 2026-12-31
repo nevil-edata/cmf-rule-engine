@@ -10,6 +10,7 @@ import { DatasetSelector } from './DatasetSelector';
 import { RulesDatasetSelector } from './RulesDatasetSelector';
 import { AnalysisModeSelector } from './AnalysisModeSelector';
 import type { Tree } from '@/lib/types/tree';
+import { linkedDatasetCount, type PairingContext } from '../utils/pairing';
 import type { ValidationResult } from '@/lib/processing/TabularClaimsProcessor';
 import type { AnalysisMode } from '@/store/atoms/tableVisualization';
 import type { RuleItem } from '@/lib/types/ruleBuilder';
@@ -21,6 +22,8 @@ interface SidebarProps {
 
   // Tree selection (for trees mode)
   trees: Tree[];
+  /** Which datasets are linked to which tree, and company names, for the pairing hints */
+  pairing: PairingContext;
   selectedTreeId: string | null;
   onTreeSelect: (id: string) => void;
 
@@ -62,6 +65,7 @@ export function Sidebar(props: SidebarProps) {
     analysisMode,
     onAnalysisModeChange,
     trees,
+    pairing,
     selectedTreeId,
     onTreeSelect,
     onDatasetSelect,
@@ -135,7 +139,17 @@ export function Sidebar(props: SidebarProps) {
             searchPlaceholder="Type a tree name…"
             clearLabel="-- No tree --"
             className="h-8 font-mono"
-            options={trees.map((tree) => ({ value: tree.id, label: tree.name, hint: tree.treeType }))}
+            options={trees.map((tree) => {
+              const linked = linkedDatasetCount(tree.id, pairing.links);
+              const company = pairing.companyNames[tree.companyId];
+              return {
+                value: tree.id,
+                label: tree.name,
+                hint: [tree.treeType, company, linked > 0 ? `${linked} linked dataset${linked === 1 ? '' : 's'}` : 'no linked dataset']
+                  .filter(Boolean)
+                  .join(' - '),
+              };
+            })}
           />
         </div>
       )}
@@ -198,6 +212,8 @@ export function Sidebar(props: SidebarProps) {
               <DatasetSelector
                 onDatasetSelect={onDatasetSelect}
                 isLoading={isParsing}
+                tree={trees.find((t) => t.id === selectedTreeId) ?? null}
+                pairing={pairing}
               />
             </TabsContent>
           </Tabs>

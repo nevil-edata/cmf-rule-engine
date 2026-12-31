@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { getActiveCompanyId } from '../auth/clientView';
 
 /**
  * Discriminated result type for all client-operations
@@ -24,6 +25,24 @@ export interface UpdateUserResponse {
   role: 'client_admin' | 'client_user';
 }
 
+// --- Caller's company ---
+
+/** The company these actions apply to: the client an Admin is working in, otherwise the caller's own. */
+async function getCallerCompanyId(userId: string): Promise<{ companyId: string | null; failed: boolean }> {
+  const activeCompanyId = getActiveCompanyId();
+  if (activeCompanyId) {
+    return { companyId: activeCompanyId, failed: false };
+  }
+
+  const { data, error } = await supabase
+    .from('user_profiles')
+    .select('company_id')
+    .eq('user_id', userId)
+    .single();
+
+  return { companyId: data?.company_id ?? null, failed: Boolean(error) || !data };
+}
+
 // --- Registration ---
 
 /**
@@ -41,14 +60,8 @@ export async function registerCompanyUser(
       return { ok: false, error: 'Not authenticated' };
     }
 
-    // Get caller profile to extract company_id
-    const { data: callerProfile, error: profileError } = await supabase
-      .from('user_profiles')
-      .select('company_id')
-      .eq('user_id', user.id)
-      .single();
-
-    if (profileError || !callerProfile) {
+    const { companyId, failed } = await getCallerCompanyId(user.id);
+    if (failed) {
       return { ok: false, error: 'Failed to load user profile' };
     }
 
@@ -57,7 +70,7 @@ export async function registerCompanyUser(
       body: {
         email,
         full_name: fullName,
-        company_id: callerProfile.company_id,
+        company_id: companyId,
         role,
       },
     });
@@ -263,14 +276,8 @@ export async function requestCompanySlots(
       return { ok: false, error: 'Not authenticated' };
     }
 
-    // Get caller profile to extract company_id
-    const { data: callerProfile, error: profileError } = await supabase
-      .from('user_profiles')
-      .select('company_id')
-      .eq('user_id', user.id)
-      .single();
-
-    if (profileError || !callerProfile) {
+    const { companyId, failed } = await getCallerCompanyId(user.id);
+    if (failed) {
       return { ok: false, error: 'Failed to load user profile' };
     }
 
@@ -278,7 +285,7 @@ export async function requestCompanySlots(
     const { data: existingRequests, error: existingError } = await supabase
       .from('slot_requests')
       .select('id')
-      .eq('company_id', callerProfile.company_id)
+      .eq('company_id', companyId)
       .eq('status', 'pending')
       .limit(1);
 
@@ -294,7 +301,7 @@ export async function requestCompanySlots(
     const { data, error } = await supabase
       .from('slot_requests')
       .insert({
-        company_id: callerProfile.company_id,
+        company_id: companyId,
         requested_by: user.id,
         requested_slots: requestedSlots,
         status: 'pending',
@@ -330,14 +337,8 @@ export async function getCompanyPendingSlotRequest(): Promise<
       return { ok: false, error: 'Not authenticated' };
     }
 
-    // Get caller profile
-    const { data: callerProfile, error: profileError } = await supabase
-      .from('user_profiles')
-      .select('company_id')
-      .eq('user_id', user.id)
-      .single();
-
-    if (profileError || !callerProfile) {
+    const { companyId, failed } = await getCallerCompanyId(user.id);
+    if (failed) {
       return { ok: false, error: 'Failed to load user profile' };
     }
 
@@ -345,7 +346,7 @@ export async function getCompanyPendingSlotRequest(): Promise<
     const { data, error } = await supabase
       .from('slot_requests')
       .select('id, requested_slots')
-      .eq('company_id', callerProfile.company_id)
+      .eq('company_id', companyId)
       .eq('status', 'pending')
       .maybeSingle();
 

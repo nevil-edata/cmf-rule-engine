@@ -16,6 +16,8 @@ import {
   ScrollText,
   CircleHelp,
   House,
+  ArrowLeftRight,
+  Globe,
 } from 'lucide-react';
 import { useAuth, type UserRole } from '@/lib/auth/context';
 import { sidebarCollapsedAtom } from '@/store/atoms/ui';
@@ -79,7 +81,7 @@ function isPathActive(currentPath: string, itemPath: string) {
 export function Sidebar() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, profile, signOut } = useAuth();
+  const { user, profile, signOut, accountRole, clientView } = useAuth();
   const [isCollapsed, setIsCollapsed] = useAtom(sidebarCollapsedAtom);
   const [companyName, setCompanyName] = useState<string | null>(null);
 
@@ -269,6 +271,45 @@ export function Sidebar() {
           </>
         )}
       </div>
+
+      {/* Admins: which client they are working in, and the way to another one */}
+      {accountRole === 'admin' && (
+        <div className="border-b border-sidebar-border px-4 py-3">
+          <Link
+            to="/choose-client"
+            title={`${clientView ? `Working as ${clientView.name}` : 'All clients'}. Switch client`}
+            aria-label={`${clientView ? `Working as ${clientView.name}` : 'All clients'}. Switch client`}
+            className={cn(
+              'flex items-center gap-3 rounded-lg border px-3 py-2 transition-colors hover:bg-sidebar-accent',
+              clientView ? 'border-brand-green/60 bg-sidebar-accent/70' : 'border-sidebar-border',
+              isCollapsed && 'justify-center px-0'
+            )}
+          >
+            {clientView ? (
+              <Building2 className="h-4 w-4 flex-shrink-0 text-teal-200" />
+            ) : (
+              <Globe className="h-4 w-4 flex-shrink-0 text-teal-200" />
+            )}
+            {!isCollapsed && (
+              <>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[11px] uppercase tracking-[0.1em] text-teal-200/80">
+                    {clientView ? 'Working as client' : 'Viewing'}
+                  </span>
+                  <span className="block truncate text-sm font-medium text-white">
+                    {clientView
+                      ? clientView.country
+                        ? `${clientView.name} (${clientView.country})`
+                        : clientView.name
+                      : 'All clients'}
+                  </span>
+                </span>
+                <ArrowLeftRight className="h-4 w-4 flex-shrink-0 text-sidebar-muted" aria-hidden="true" />
+              </>
+            )}
+          </Link>
+        </div>
+      )}
 
       <div className="relative flex-1 overflow-y-auto py-6">
         <nav className="relative space-y-5 px-4">

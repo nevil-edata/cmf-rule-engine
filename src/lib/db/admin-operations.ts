@@ -205,6 +205,41 @@ export async function getCompanies(): Promise<Company[]> {
   return (data as SupabaseRow[]).map(rowToCompany);
 }
 
+export interface ClientOption {
+  id: string;
+  name: string;
+  country: string;
+  insuranceType: string;
+  datasets: number;
+  trees: number;
+}
+
+/** The active clients an Admin can work in, by name, with how much each one has. */
+export async function getClientOptions(): Promise<ClientOption[]> {
+  const [companies, datasets, trees] = await Promise.all([
+    supabase.from('companies').select('id, name, country, insurance_type').eq('is_active', true).order('name'),
+    supabase.from('datasets').select('company_id'),
+    supabase.from('trees').select('company_id'),
+  ]);
+
+  const error = companies.error ?? datasets.error ?? trees.error;
+  if (error) {
+    throw new Error(`Failed to fetch clients: ${error.message}`);
+  }
+
+  const count = (rows: { company_id: string }[] | null, id: string) =>
+    (rows ?? []).filter((row) => row.company_id === id).length;
+
+  return (companies.data ?? []).map((c) => ({
+    id: c.id,
+    name: c.name,
+    country: c.country,
+    insuranceType: c.insurance_type,
+    datasets: count(datasets.data, c.id),
+    trees: count(trees.data, c.id),
+  }));
+}
+
 export async function getCompany(id: string): Promise<Company | null> {
   const { data, error } = await supabase
     .from('companies')

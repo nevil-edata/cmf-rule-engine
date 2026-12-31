@@ -10,6 +10,7 @@ import { useCsvParser } from './hooks/useCsvParser';
 import { useBulkEvaluation } from './hooks/useBulkEvaluation';
 import { useRuleBulkEvaluation } from './hooks/useRuleBulkEvaluation';
 import { useCsvExport } from './hooks/useCsvExport';
+import { usePairingContext } from './hooks/usePairingContext';
 import { useFinancialMetrics } from './hooks/useFinancialMetrics';
 import { treesAtom } from '@/store/atoms/trees';
 import { fullCanvasModeAtom } from '@/store/atoms/header';
@@ -79,6 +80,7 @@ export default function TableVisualizer() {
   // Hooks for rule evaluation
   const { createExecutor, evaluate: evaluateRules, isProcessing: isRuleProcessing, error: ruleEvalError } = useRuleBulkEvaluation();
 
+  const pairing = usePairingContext();
   const { exportToCsv, isExporting } = useCsvExport();
   const { financialMetrics, fetchFinancialMetrics, clearMetrics, isLoading: isLoadingMetrics } = useFinancialMetrics();
 
@@ -378,6 +380,7 @@ export default function TableVisualizer() {
           analysisMode={analysisMode}
           onAnalysisModeChange={handleAnalysisModeChange}
           trees={trees}
+          pairing={pairing}
           selectedTreeId={selectedTreeId}
           onTreeSelect={handleTreeSelect}
           onDatasetSelect={handleDatasetSelect}
